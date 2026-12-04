@@ -10,6 +10,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   bad=$(git log --format='%ae%n%ce' "$range" | grep -v '@users.noreply.github.com$' | sort -u)
   [ -z "$bad" ] || fail "commits with a non-noreply address in $range"
   git log -p --no-color --format='%an %ae %cn %ce %B' "$range" | check_words
+  git log --name-only --format= "$range" | check_paths
 done
 npx --no-install secretlint "**/*" || fail "secretlint found a possible secret"
 

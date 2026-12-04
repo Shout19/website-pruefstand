@@ -13,6 +13,14 @@ check_email() {
   esac
 }
 
+# Reads file paths on stdin and fails on Claude or agent files.
+AGENT_FILES='(^|/)(CLAUDE(\.local)?\.md|AGENTS\.md|\.mcp\.json)$|(^|/)\.claude/'
+check_paths() {
+  hits=$(grep -i -E "$AGENT_FILES" | head -5)
+  [ -z "$hits" ] || fail "Claude or agent files must not be committed:
+$hits"
+}
+
 # Reads text on stdin and fails if it contains a private word.
 check_words() {
   list="$(git rev-parse --git-dir)/info/private-words"

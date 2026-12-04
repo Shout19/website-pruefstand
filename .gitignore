@@ -4,3 +4,10 @@ berichte/
 .env
 .env.*
 .DS_Store
+
+# Claude and agent files, never published
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.mcp.json

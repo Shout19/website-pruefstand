@@ -5,6 +5,7 @@
 check_email
 git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | check_words
 git diff --cached --name-only | check_words
+git diff --cached --name-only | check_paths
 
 files=$(git diff --cached --name-only --diff-filter=ACMR | grep -v -E '^(package-lock\.json)$')
 [ -z "$files" ] && exit 0
