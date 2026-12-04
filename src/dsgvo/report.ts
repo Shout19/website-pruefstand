@@ -17,6 +17,7 @@ const CATEGORY_LABEL: Record<Category, string> = {
   security: 'Schutz vor Bots',
   consent: 'Einwilligungs-Tool',
   platform: 'Baukasten oder Shop-System',
+  service: 'Dienst eines Drittanbieters',
   unknown: 'Unbekannt',
 };
 
@@ -27,11 +28,22 @@ const ADVICE: Partial<Record<Category, string>> = {
   tracking: 'Erst nach der Einwilligung laden. Das Skript muss vom Einwilligungs-Tool freigegeben werden, etwa über eine Sperre im Tag Manager, die erst nach der Zustimmung auslöst.',
   cdn: 'Die Datei selbst hosten. Dann entfällt die Übertragung an einen fremden Server.',
   security: 'Prüfen, ob der Dienst in der Datenschutzerklärung steht und eine Rechtsgrundlage hat. Wenn möglich erst beim Absenden eines Formulars laden.',
+  service: 'In der Datenschutzerklärung nennen und prüfen, ob ein Vertrag zur Auftragsverarbeitung besteht und ob der Dienst vor der Einwilligung laden muss.',
   unknown: 'Herausfinden, was dieser Dienst macht und ob er ohne Einwilligung laden darf.',
 };
 
 const CONSENT_MODE_ADVICE =
   'Die Seite nutzt den erweiterten Consent Mode. Google-Skripte laden schon ohne Einwilligung und senden Messdaten ohne Cookies. Ob das ohne Einwilligung erlaubt ist, ist umstritten, weil § 25 TDDDG auch das Auslesen von Informationen aus dem Gerät erfasst. Der einfache Modus (Basic) lädt Google-Skripte erst nach der Zustimmung.';
+
+const FONTS_FROM_MAPS =
+  'Google Fonts lädt hier nur auf Seiten mit Google Maps. Die Karte holt die Schrift Roboto selbst nach. Dann reicht es, die Karte erst nach einem Klick zu laden.';
+
+/** True if Google Fonts only shows up on pages that also load Google Maps. */
+export function fontsFromMaps(result: ScanResult): boolean {
+  const fonts = result.findings.filter((f) => f.key === 'google-fonts');
+  const mapPages = new Set(result.findings.filter((f) => f.key === 'google-maps').flatMap((f) => f.pages));
+  return fonts.length > 0 && fonts.every((f) => f.pages.every((p) => mapPages.has(p)));
+}
 
 function esc(text: string): string {
   return text.replace(/\|/g, '\\|');
@@ -139,7 +151,7 @@ export function renderMarkdown(result: ScanResult): string {
   const consentMode = result.findings.some((f) => f.consentMode.length > 0);
   if (advice.length > 0 || consentMode) {
     out.push('## Was zu tun ist', '');
-    for (const c of advice) out.push(`- **${CATEGORY_LABEL[c]}:** ${ADVICE[c]}`);
+    for (const c of advice) out.push(`- **${CATEGORY_LABEL[c]}:** ${ADVICE[c]}${c === 'fonts' && fontsFromMaps(result) ? ` ${FONTS_FROM_MAPS}` : ''}`);
     if (consentMode) out.push(`- **Google Consent Mode:** ${CONSENT_MODE_ADVICE}`);
     out.push('');
   }

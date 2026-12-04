@@ -32,9 +32,11 @@ export const COOKIE_RULES: CookieRule[] = [
   { pattern: /^cmplz_/, label: 'Complianz (Einwilligung)', category: 'consent', severity: 'info' },
   { pattern: /^cookieyes-consent$/, label: 'CookieYes (Einwilligung)', category: 'consent', severity: 'info' },
   { pattern: /^real_cookie_banner/, label: 'Real Cookie Banner (Einwilligung)', category: 'consent', severity: 'info' },
+  { pattern: /^ckies_/, label: 'Jimdo (Einwilligung)', category: 'consent', severity: 'info' },
   { pattern: /^klaro$/, label: 'Klaro (Einwilligung)', category: 'consent', severity: 'info' },
 
   { pattern: /^(PHPSESSID|JSESSIONID|ASP\.NET_SessionId|wordpress_test_cookie|wp-settings.*)$/, label: 'Sitzung (technisch)', category: 'platform', severity: 'info' },
+  { pattern: /^(svSession|bSession|hs|XSRF-TOKEN|ssr-caching|server-session-bind|client-session-bind)$/, label: 'Wix (technisch)', category: 'platform', severity: 'info' },
   { pattern: /^(__cf_bm|cf_clearance|_cfuvid)$/, label: 'Cloudflare (Schutz)', category: 'security', severity: 'info' },
   { pattern: /^(_shopify_essential|cart|cart_sig|secure_customer_sig|localization|keep_alive)$/, label: 'Shopify (technisch)', category: 'platform', severity: 'info' },
 ];

@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { isRejectLabel } from '../src/dsgvo/banner.ts';
-import { describeConsentMode } from '../src/dsgvo/report.ts';
+import { describeConsentMode, fontsFromMaps } from '../src/dsgvo/report.ts';
 import { classifyCookie } from '../src/dsgvo/cookies.ts';
 import { findProvider, severityOf } from '../src/dsgvo/providers.ts';
-import { buildFindings, pickLinks, registrableDomain, type RecordedRequest } from '../src/dsgvo/scan.ts';
+import { buildFindings, pickLinks, registrableDomain, type Finding, type RecordedRequest, type ScanResult } from '../src/dsgvo/scan.ts';
 
 describe('findProvider', () => {
   it.each([
     ['https://fonts.googleapis.com/css2?family=Roboto', 'google-fonts', 'critical'],
     ['https://fonts.gstatic.com/s/roboto/v30/a.woff2', 'google-fonts', 'critical'],
-    ['https://www.google.com/maps/embed?pb=1', 'google-maps-embed', 'critical'],
+    ['https://www.google.com/maps/embed?pb=1', 'google-maps', 'critical'],
+    ['https://places.googleapis.com/v1/places', 'google-maps', 'critical'],
+    ['https://stats.example.net/piwik.js', 'matomo', 'critical'],
+    ['https://stats.example.org/matomo.php?idsite=1', 'matomo', 'critical'],
+    ['https://browser.sentry-cdn.com/7.0/bundle.min.js', 'sentry', 'review'],
+    ['https://u.jimcdn.com/cms/o/x.css', 'jimdo', 'info'],
+    ['https://at.prod.jimdo.systems/collect', 'jimdo-stats', 'review'],
+    ['https://engage.wixapps.net/x', 'wix', 'info'],
     ['https://www.google.com/recaptcha/api.js', 'recaptcha', 'review'],
     ['https://www.facebook.com/tr?id=1&ev=PageView', 'meta-pixel', 'critical'],
     ['https://region1.google-analytics.com/g/collect', 'google-analytics', 'critical'],
@@ -132,6 +139,21 @@ describe('buildFindings', () => {
     expect(findings[1]!.hosts).toEqual(['fonts.googleapis.com', 'fonts.gstatic.com']);
     expect(findings[1]!.pages).toEqual(['https://example.de/', 'https://example.de/kontakt']);
     expect(findings[0]!.consentMode).toEqual(['G100', 'G111']);
+  });
+});
+
+describe('fontsFromMaps', () => {
+  const finding = (key: string, pages: string[]) =>
+    ({ key, pages, provider: key, category: 'maps', severity: 'critical', phase: 'before-consent', hosts: [], requests: 1, example: '', consentMode: [] }) as Finding;
+  const result = (findings: Finding[]) => ({ findings }) as ScanResult;
+
+  it('is true when fonts only load on map pages', () => {
+    expect(fontsFromMaps(result([finding('google-fonts', ['/kontakt']), finding('google-maps', ['/kontakt'])]))).toBe(true);
+  });
+
+  it('is false when fonts also load elsewhere or there is no map', () => {
+    expect(fontsFromMaps(result([finding('google-fonts', ['/', '/kontakt']), finding('google-maps', ['/kontakt'])]))).toBe(false);
+    expect(fontsFromMaps(result([finding('google-fonts', ['/'])]))).toBe(false);
   });
 });
 

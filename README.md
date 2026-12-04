@@ -68,6 +68,10 @@ The browser tests serve small HTML fixtures from `test/fixtures` on localhost an
 - Accessibility module: axe-core plus keyboard checks that axe cannot do (focus traps, invisible focus, 200 % zoom), measured against the GOV.UK accessibility audit page.
 - English reports.
 
+## About
+
+Built for the website acceptance checks at [IAN MARKETING](https://ianmarketing.de).
+
 ## License
 
 MIT

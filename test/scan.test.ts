@@ -50,7 +50,7 @@ describe('scanDsgvo', () => {
   it('follows links to a contact page and finds a lazy Google Maps embed', async () => {
     const result = await scan('clean.html', 3);
     expect(result.pages).toEqual([`${base}/clean.html`, `${base}/kontakt.html`]);
-    const maps = result.findings.find((f) => f.key === 'google-maps-embed');
+    const maps = result.findings.find((f) => f.key === 'google-maps');
     expect(maps).toMatchObject({ phase: 'before-consent', severity: 'critical', pages: [`${base}/kontakt.html`] });
   });
 
