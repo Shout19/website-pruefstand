@@ -1,0 +1,14 @@
+#!/bin/sh
+# Last check before anything leaves the machine: the full history that would
+# be pushed, including author and committer addresses of every commit.
+. "$(git rev-parse --show-toplevel)/.githooks/check-private.sh"
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
+  bad=$(git log --format='%ae%n%ce' "$range" | grep -v '@users.noreply.github.com$' | sort -u)
+  [ -z "$bad" ] || fail "commits with a non-noreply address in $range"
+  git log -p --no-color --format='%an %ae %cn %ce %B' "$range" | check_words
+done
+npx --no-install secretlint "**/*" || fail "secretlint found a possible secret"

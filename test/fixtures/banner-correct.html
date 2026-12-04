@@ -1,0 +1,12 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Banner korrekt</title></head>
+<body><h1>Banner, das sich an die Wahl hält</h1>
+<div id="CybotCookiebotDialog"><button id="CybotCookiebotDialogBodyButtonDecline">Ablehnen</button>
+<button id="CybotCookiebotDialogBodyButtonAccept">Zulassen</button></div>
+<script>
+  function loadGa() { var s = document.createElement('script'); s.src = 'https://www.googletagmanager.com/gtag/js?id=G-TEST'; document.head.appendChild(s); }
+  var c = localStorage.getItem('consent');
+  if (c) document.getElementById('CybotCookiebotDialog').remove();
+  if (c === 'yes') loadGa();
+  document.getElementById('CybotCookiebotDialogBodyButtonDecline').onclick = function () { localStorage.setItem('consent', 'no'); document.getElementById('CybotCookiebotDialog').remove(); };
+  document.getElementById('CybotCookiebotDialogBodyButtonAccept').onclick = function () { localStorage.setItem('consent', 'yes'); document.getElementById('CybotCookiebotDialog').remove(); loadGa(); };
+</script></body></html>

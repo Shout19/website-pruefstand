@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks commits with secrets, private words or a non-noreply email.
+. "$(git rev-parse --show-toplevel)/.githooks/check-private.sh"
+
+check_email
+git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | check_words
+git diff --cached --name-only | check_words
+
+files=$(git diff --cached --name-only --diff-filter=ACMR | grep -v -E '^(package-lock\.json)$')
+[ -z "$files" ] && exit 0
+# shellcheck disable=SC2086
+npx --no-install secretlint --secretlintignore .secretlintignore $files || fail "secretlint found a possible secret"
