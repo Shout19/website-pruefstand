@@ -3,9 +3,9 @@
 . "$(git rev-parse --show-toplevel)/.githooks/check-private.sh"
 
 check_email
-git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | check_words
-git diff --cached --name-only | check_words
-git diff --cached --name-only | check_paths
+git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' | check_words || exit 1
+git diff --cached --name-only | check_words || exit 1
+git diff --cached --name-only | check_paths || exit 1
 
 files=$(git diff --cached --name-only --diff-filter=ACMR | grep -v -E '^(package-lock\.json)$')
 [ -z "$files" ] && exit 0
