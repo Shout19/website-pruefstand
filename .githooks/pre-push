@@ -12,3 +12,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   git log -p --no-color --format='%an %ae %cn %ce %B' "$range" | check_words
 done
 npx --no-install secretlint "**/*" || fail "secretlint found a possible secret"
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --no-banner --redact . || fail "gitleaks found a possible secret in the history"
+fi

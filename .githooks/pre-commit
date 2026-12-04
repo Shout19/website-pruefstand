@@ -10,3 +10,8 @@ files=$(git diff --cached --name-only --diff-filter=ACMR | grep -v -E '^(package
 [ -z "$files" ] && exit 0
 # shellcheck disable=SC2086
 npx --no-install secretlint --secretlintignore .secretlintignore $files || fail "secretlint found a possible secret"
+
+# Second opinion, if installed (sudo pacman -S gitleaks).
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --no-banner --redact . || fail "gitleaks found a possible secret"
+fi
